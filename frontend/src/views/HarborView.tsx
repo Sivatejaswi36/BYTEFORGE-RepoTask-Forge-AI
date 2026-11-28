@@ -383,8 +383,24 @@ export function HarborView({
                                   expected={r.expected_reward} · observed={r.observed_reward ?? "none"}
                                 </span>
                               </div>
+                              {r.command.length > 0 && (
+                                <p className="mt-1 truncate text-[10px] text-slate-400" title={r.command.join(" ")}>
+                                  $ {r.command.join(" ")}
+                                </p>
+                              )}
                               {r.error_reason && (
                                 <p className="mt-1 text-amber-300">{r.error_reason}</p>
+                              )}
+                              {(r.stdout || r.stderr) && (
+                                <details className="mt-1.5 text-[10px]">
+                                  <summary className="cursor-pointer text-slate-300">Harbor Execution Logs</summary>
+                                  {r.stdout && (
+                                    <pre className="mt-1 max-h-32 overflow-auto text-slate-300">{r.stdout}</pre>
+                                  )}
+                                  {r.stderr && (
+                                    <pre className="mt-1 max-h-32 overflow-auto text-rose-300">{r.stderr}</pre>
+                                  )}
+                                </details>
                               )}
                             </div>
                           ))}

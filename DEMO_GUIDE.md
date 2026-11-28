@@ -30,3 +30,12 @@
 ### Step 5 — Harbor `nop`/`oracle` Validation & Hackathon Report
 1. Click **Run nop + oracle** on a Harbor package: in an environment with Python ≥3.12, Docker, and `harbor==0.25.*`, this executes `harbor run` (`nop` expecting `0.0`, `oracle` expecting `1.0`); without them, it records `UNAVAILABLE` cleanly.
 2. Open **Reports** and click **Download Hackathon Report (.md)** to export the audit-ready Markdown/JSON summary.
+
+---
+
+## 3. Manual Screen Recording Instructions (Windows 10 / 11)
+Since no automated screen recording exists in this session, record your ~3-minute walkthrough locally before submitting:
+
+1. Start both servers (`uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000` and `cd frontend && npm run dev`) and open `http://127.0.0.1:5173`.
+2. **Option A — Built-in Windows Game Bar:** Press `Win + G`, select Capture -> Start Recording (`Win + Alt + R`), enable mic audio, narrate per [DEMO_VIDEO_SCRIPT.md](DEMO_VIDEO_SCRIPT.md), press `Win + Alt + R` to stop (`Videos\Captures`).
+3. **Option B — Microsoft Clipchamp / OBS Studio:** Select Window/Display capture at `1920x1080`, export as `.mp4` (< 5 min), upload as Unlisted YouTube / Google Drive link, and paste into the hackathon portal.

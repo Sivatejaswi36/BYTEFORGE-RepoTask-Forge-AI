@@ -18,7 +18,8 @@
 - [x] `backend/requirements.txt` includes `tomli` fallback for Python 3.10.
 
 ## 4. Documentation & Automated Verification
-- [x] [README.md](README.md), [SETUP.md](SETUP.md), [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [DEMO_GUIDE.md](DEMO_GUIDE.md), and [docs/api-specification.md](docs/api-specification.md) aligned.
+- [x] [README.md](README.md), [SETUP.md](SETUP.md), [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [DEMO_GUIDE.md](DEMO_GUIDE.md), [SCREENSHOT_CHECKLIST.md](SCREENSHOT_CHECKLIST.md), [DEMO_VIDEO_SCRIPT.md](DEMO_VIDEO_SCRIPT.md), [docs/harbor-linux-ci-guide.md](docs/harbor-linux-ci-guide.md), [docs/api-specification.md](docs/api-specification.md), and `.github/workflows/harbor-validate.yml` aligned.
+- [x] [docs/BYTEFORGE_Solution_Deck.pdf](docs/BYTEFORGE_Solution_Deck.pdf) generated (< 5 MB) covering all 14 required solution-deck sections.
 - [x] Backend test suite passes (`python -m pytest -v`).
 - [x] Frontend Vitest suite (`npm run test`) and production build (`npm run build`) pass.
 

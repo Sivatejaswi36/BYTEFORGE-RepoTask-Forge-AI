@@ -27,9 +27,14 @@ def test_health_and_approved_repositories_endpoints(client: TestClient) -> None:
     assert "https://github.com/pallets/click" in app_data["approved_repositories"]
     assert app_data["default_click_base_commit"] == "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
 
-    env_resp = client.get("/api/v1/harbor/environment")
+    env_resp = tc_sys = client.get("/api/v1/harbor/environment")
     assert env_resp.status_code == 200
     assert "can_run_harbor" in env_resp.json()
+
+    llm_health = client.get("/api/v1/llm/health")
+    assert llm_health.status_code == 200
+    assert llm_health.json()["configured"] is False
+    assert llm_health.json()["status"] == "unconfigured"
 
 
 def test_harbor_packaging_zip_download_and_report_endpoints(tmp_path) -> None:

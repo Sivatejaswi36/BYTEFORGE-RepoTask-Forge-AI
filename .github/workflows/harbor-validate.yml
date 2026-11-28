@@ -1,0 +1,55 @@
+name: BYTEFORGE CI & Harbor Validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      harbor_bundle_path:
+        description: "Path to exported Harbor v0.25.x bundle directory or extracted packages"
+        required: false
+        default: ""
+
+jobs:
+  backend-and-frontend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r backend/requirements.txt
+      - run: python -m pytest -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - working-directory: frontend
+        run: npm ci && npm run test && npm run build
+
+  harbor-live-validation:
+    if: github.event_name == 'workflow_dispatch' && inputs.harbor_bundle_path != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Harbor v0.25.x
+        run: pip install "harbor>=0.25.0,<0.26.0"
+      - name: Verify Harbor & Docker runtime
+        run: |
+          python --version
+          docker --version
+          harbor --version
+      - name: Validate every exported Harbor package (nop=0.0, oracle=1.0)
+        run: |
+          for task_dir in "${{ inputs.harbor_bundle_path }}"/*; do
+            [ -d "$task_dir" ] || continue
+            echo "=== Running Harbor NOP on $task_dir ==="
+            harbor run -p "$task_dir" -a nop -k 1 -o "/tmp/harbor-out/$(basename "$task_dir")-nop" --no-delete -y
+            echo "=== Running Harbor Oracle on $task_dir ==="
+            harbor run -p "$task_dir" -a oracle -k 1 -o "/tmp/harbor-out/$(basename "$task_dir")-oracle" --no-delete -y
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: harbor-validation-logs
+          path: /tmp/harbor-out/

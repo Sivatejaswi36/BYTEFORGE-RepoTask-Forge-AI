@@ -433,6 +433,33 @@ export function RepositoriesView({
                     </p>
                   </div>
                 </div>
+
+                {(selectedRepo.commit_sha || selectedRepo.baseline_test_status || selectedRepo.hackathon_approved) && (
+                  <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                    <div className="rounded-lg border border-slate-800 bg-[#070b14] p-3">
+                      <p className="text-[11px] text-slate-400">Verified Base Commit SHA</p>
+                      <p className="mt-1 truncate font-mono text-xs text-blue-300" title={selectedRepo.commit_sha ?? undefined}>
+                        {selectedRepo.commit_sha ?? "Not pinned"}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-slate-800 bg-[#070b14] p-3">
+                      <p className="text-[11px] text-slate-400">Baseline Test Status</p>
+                      <p className="mt-1 font-mono text-xs text-slate-200">
+                        {selectedRepo.baseline_test_status ?? "not_run"} ({selectedRepo.baseline_test_count ?? 0} indexed)
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-slate-800 bg-[#070b14] p-3">
+                      <p className="text-[11px] text-slate-400">Hackathon Allowlist</p>
+                      <p className="mt-1 font-mono text-xs">
+                        {selectedRepo.hackathon_approved ? (
+                          <span className="text-emerald-300">Approved Upstream Repo</span>
+                        ) : (
+                          <span className="text-slate-400">Custom ZIP Archive</span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {analysisLoading ? (

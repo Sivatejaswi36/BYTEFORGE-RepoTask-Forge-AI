@@ -27,7 +27,7 @@ Copy-Item .env.example .env
 | `MAX_SINGLE_FILE_BYTES` | `2097152` | Max single file size (2 MiB) |
 | `LLM_PROVIDER` | `unconfigured` | `openai`, `openai_compatible`, `anthropic`, or `gemini` |
 | `LLM_MODEL` | *(empty)* | Model name (e.g., `gpt-4o-mini`, `gemini-2.5-flash`) |
-| `LLM_API_KEY` | *(empty)* | Secret API key (never exposed to frontend or logs) |
+| `LLM_API_KEY` | *(empty)* | Secret API key from OpenAI (`https://platform.openai.com/api-keys`), Anthropic (`https://console.anthropic.com/settings/keys`), or Google AI Studio (`https://aistudio.google.com/apikey`) — never commit `.env` |
 | `LLM_BASE_URL` | *(empty)* | Optional custom endpoint for `openai_compatible` |
 | `LLM_TIMEOUT_SECONDS` | `45` | HTTP timeout for LLM calls (>= 1.0s) |
 | `LLM_MAX_CONTEXT_CHARS` | `24000` | Max prompt context size sent to LLM |
