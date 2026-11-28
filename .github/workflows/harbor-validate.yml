@@ -1,10 +1,14 @@
 name: BYTEFORGE CI & Harbor Validation
 
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       harbor_bundle_path:
-        description: "Path to exported Harbor v0.25.x bundle directory or extracted packages"
+        description: "Path to exported Harbor .zip bundle or directory of extracted task folders"
         required: false
         default: ""
 
@@ -39,15 +43,34 @@ jobs:
           python --version
           docker --version
           harbor --version
+      - name: Prepare Harbor task bundle
+        run: |
+          mkdir -p /tmp/harbor-tasks
+          INPUT_PATH="${{ inputs.harbor_bundle_path }}"
+          if [ -f "$INPUT_PATH" ] && [[ "$INPUT_PATH" == *.zip ]]; then
+            unzip -q "$INPUT_PATH" -d /tmp/harbor-tasks
+          elif [ -d "$INPUT_PATH" ]; then
+            cp -r "$INPUT_PATH"/. /tmp/harbor-tasks/
+          else
+            echo "Invalid harbor_bundle_path: $INPUT_PATH"
+            exit 1
+          fi
       - name: Validate every exported Harbor package (nop=0.0, oracle=1.0)
         run: |
-          for task_dir in "${{ inputs.harbor_bundle_path }}"/*; do
-            [ -d "$task_dir" ] || continue
-            echo "=== Running Harbor NOP on $task_dir ==="
-            harbor run -p "$task_dir" -a nop -k 1 -o "/tmp/harbor-out/$(basename "$task_dir")-nop" --no-delete -y
-            echo "=== Running Harbor Oracle on $task_dir ==="
-            harbor run -p "$task_dir" -a oracle -k 1 -o "/tmp/harbor-out/$(basename "$task_dir")-oracle" --no-delete -y
+          FOUND=0
+          for task_dir in /tmp/harbor-tasks/*; do
+            [ -f "$task_dir/task.toml" ] || continue
+            FOUND=$((FOUND + 1))
+            slug="$(basename "$task_dir")"
+            echo "=== Running Harbor NOP on $slug ==="
+            harbor run -p "$task_dir" -a nop -k 1 -o "/tmp/harbor-out/$slug-nop" --no-delete -y
+            echo "=== Running Harbor Oracle on $slug ==="
+            harbor run -p "$task_dir" -a oracle -k 1 -o "/tmp/harbor-out/$slug-oracle" --no-delete -y
           done
+          if [ "$FOUND" -eq 0 ]; then
+            echo "No valid Harbor task packages containing task.toml were found."
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
