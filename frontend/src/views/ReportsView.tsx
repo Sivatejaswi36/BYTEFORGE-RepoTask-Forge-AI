@@ -57,8 +57,18 @@ export function ReportsView({
   return (
     <div className="space-y-6">
       <SectionHeader
-        title="Verification Reports"
-        subtitle="Compile audit-ready JSON or Markdown reports strictly from recorded validation and regression runs."
+        title="Verification & Hackathon Reports"
+        subtitle="Compile audit-ready JSON or Markdown reports strictly from recorded validation, regression, and Harbor v0.25.x runs."
+        actions={
+          selectedRepo ? (
+            <a
+              href={apiClient.getHackathonReportMarkdownUrl(selectedRepo.id)}
+              className="rounded-lg border border-violet-500/40 bg-violet-600/20 px-3.5 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-600/30"
+            >
+              Download Hackathon Report (.md)
+            </a>
+          ) : undefined
+        }
       />
 
       <ErrorBanner error={error} onDismiss={() => setError(null)} />

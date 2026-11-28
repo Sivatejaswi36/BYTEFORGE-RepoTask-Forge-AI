@@ -114,5 +114,10 @@ class HealthResponse(ForgeBaseModel):
     version: str
     sandbox_enforced: bool
     docker_available: bool = False
+    git_available: bool = False
+    harbor_available: bool = False
+    harbor_version: str | None = None
+    python_version: str | None = None
+    harbor_python_compatible: bool = False
     configuration: dict[str, Any]
     timestamp: datetime = Field(default_factory=utc_now)

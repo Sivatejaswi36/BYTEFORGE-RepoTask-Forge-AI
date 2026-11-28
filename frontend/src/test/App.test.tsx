@@ -142,6 +142,30 @@ function mockConnectedBackend(overrides?: Partial<HealthResponse>) {
   vi.spyOn(apiClient, "listValidations").mockResolvedValue([]);
   vi.spyOn(apiClient, "listRegressions").mockResolvedValue([]);
   vi.spyOn(apiClient, "listReports").mockResolvedValue([]);
+  vi.spyOn(apiClient, "getHarborEnvironment").mockResolvedValue({
+    git_available: true,
+    git_version: "git version 2.55.0",
+    docker_available: false,
+    docker_version: null,
+    harbor_available: false,
+    harbor_version: null,
+    harbor_version_compatible: false,
+    python_version: "3.10.0",
+    harbor_python_compatible: false,
+    can_run_harbor: false,
+    blocking_reasons: ["Host Python is 3.10.0; Harbor v0.25.x requires Python >=3.12."],
+  });
+  vi.spyOn(apiClient, "listHarborPackages").mockResolvedValue([]);
+  vi.spyOn(apiClient, "listHarborValidations").mockResolvedValue([]);
+  vi.spyOn(apiClient, "getApprovedRepositories").mockResolvedValue({
+    approved_repositories: [
+      "https://github.com/pallets/click",
+      "https://github.com/colinhacks/zod",
+      "https://github.com/open-source-parsers/jsoncpp",
+    ],
+    default_click_repo_url: "https://github.com/pallets/click",
+    default_click_base_commit: "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  });
 }
 
 describe("RepoTask Forge AI App", () => {
@@ -304,5 +328,17 @@ describe("RepoTask Forge AI App", () => {
     await user.selectOptions(screen.getByLabelText("Repository"), secondRepo.id);
     await screen.findByRole("option", { name: /Second repo task/i });
     expect(screen.queryByRole("option", { name: /Handle zero division/i })).not.toBeInTheDocument();
+  });
+
+  it("displays honest Harbor v0.25.x host unavailability diagnostics on Harbor view", async () => {
+    mockConnectedBackend();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("API Connected");
+
+    await user.click(screen.getByRole("button", { name: "Harbor v0.25" }));
+    expect(await screen.findByText("Harbor v0.25.x Task Packager & Validator")).toBeInTheDocument();
+    expect(screen.getByText("UNAVAILABLE ON HOST")).toBeInTheDocument();
+    expect(screen.getByText(/requires Python >=3\.12/i)).toBeInTheDocument();
   });
 });

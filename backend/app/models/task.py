@@ -87,11 +87,21 @@ class TaskGenerationRequest(ForgeBaseModel):
     difficulty_filter: list[TaskDifficulty] = Field(default_factory=list, max_length=4)
     category_filter: list[TaskCategory] = Field(default_factory=list, max_length=5)
     focus_paths: list[str] = Field(default_factory=list, max_length=25)
+    hackathon_mode: bool = False
 
     @field_validator("focus_paths")
     @classmethod
     def validate_focus_paths(cls, values: list[str]) -> list[str]:
         return [sanitize_relative_path(path) for path in values]
+
+    @model_validator(mode="after")
+    def validate_hackathon_constraints(self) -> "TaskGenerationRequest":
+        if self.hackathon_mode:
+            if self.target_count != 5:
+                raise ValueError("Hackathon mode requires target_count=5 distinct coding tasks.")
+            if TaskCategory.BUGFIX in self.category_filter:
+                raise ValueError("Hackathon mode excludes bugfix tasks; generate feature tasks only.")
+        return self
 
 
 class TaskGenerationResponse(ForgeBaseModel):

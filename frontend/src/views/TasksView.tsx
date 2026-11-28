@@ -37,6 +37,7 @@ export function TasksView({
   onTasksGenerated,
 }: TasksViewProps) {
   const [targetCount, setTargetCount] = useState<number>(defaultTargetCount);
+  const [hackathonMode, setHackathonMode] = useState<boolean>(true);
   const [difficultyFilter, setDifficultyFilter] = useState<TaskDifficulty[]>([]);
   const [categoryFilter, setCategoryFilter] = useState<TaskCategory[]>([]);
   const [focusPathsText, setFocusPathsText] = useState<string>("");
@@ -69,10 +70,11 @@ export function TasksView({
         .filter(Boolean);
       const response = await apiClient.generateTasks({
         repository_id: selectedRepo.id,
-        target_count: targetCount,
+        target_count: hackathonMode ? 5 : targetCount,
         difficulty_filter: difficultyFilter,
-        category_filter: categoryFilter,
+        category_filter: hackathonMode ? ["feature"] : categoryFilter,
         focus_paths: focusPaths,
+        hackathon_mode: hackathonMode,
       });
       onTasksGenerated(response.tasks);
       if (response.tasks[0]) {
@@ -98,19 +100,44 @@ export function TasksView({
 
       {/* Generation Controls */}
       <section className="rounded-xl border border-slate-800 bg-[#0c1220] p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-violet-500/30 bg-violet-500/10 px-3.5 py-2.5 text-xs">
+          <div>
+            <span className="font-semibold text-violet-200">Innodata Hackathon Mode: </span>
+            <span className="text-slate-300">
+              Enforces exactly 5 substantively distinct feature tasks and rejects bugfix-only outputs.
+            </span>
+          </div>
+          <label className="flex items-center gap-2 font-medium text-violet-100">
+            <input
+              type="checkbox"
+              checked={hackathonMode}
+              onChange={(e) => {
+                const enabled = e.target.checked;
+                setHackathonMode(enabled);
+                if (enabled) {
+                  setTargetCount(5);
+                  setCategoryFilter(["feature"]);
+                }
+              }}
+            />
+            Enforce 5-Task Feature Compliance
+          </label>
+        </div>
+
         <div className="grid gap-4 md:grid-cols-3">
           <div>
             <label htmlFor="task-count-input" className="block text-xs font-medium text-slate-300">
-              Target Task Count (1–20)
+              Target Task Count ({hackathonMode ? "locked to 5" : "1–20"})
             </label>
             <input
               id="task-count-input"
               type="number"
               min={1}
               max={20}
-              value={targetCount}
+              disabled={hackathonMode}
+              value={hackathonMode ? 5 : targetCount}
               onChange={(e) => setTargetCount(Math.max(1, Math.min(20, Number(e.target.value) || 1)))}
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#070b14] px-3 py-2 font-mono text-xs text-slate-100"
+              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#070b14] px-3 py-2 font-mono text-xs text-slate-100 disabled:opacity-60"
             />
           </div>
 

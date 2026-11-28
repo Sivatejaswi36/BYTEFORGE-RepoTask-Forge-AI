@@ -93,6 +93,19 @@ class AppConfig:
     # Container sandbox settings
     sandbox_policy: ContainerSandboxPolicy = field(default_factory=ContainerSandboxPolicy)
 
+    # Innodata Hackathon / Harbor v0.25.x / Git baseline settings
+    git_cli_bin: str = "git"
+    git_clone_timeout_seconds: int = 120
+    harbor_cli_bin: str = "harbor"
+    harbor_timeout_seconds: int = 600
+    approved_hackathon_repos: tuple[str, ...] = (
+        "https://github.com/pallets/click",
+        "https://github.com/colinhacks/zod",
+        "https://github.com/open-source-parsers/jsoncpp",
+    )
+    default_click_repo_url: str = "https://github.com/pallets/click"
+    default_click_base_commit: str = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+
     def safe_summary(self) -> dict[str, object]:
         """Return a redacted configuration summary safe for health/diagnostics."""
         return {
@@ -110,6 +123,10 @@ class AppConfig:
             "sandbox_network_disabled": self.sandbox_policy.network_disabled,
             "sandbox_timeout_seconds": self.sandbox_policy.timeout_seconds,
             "sandbox_allow_host_execution": self.sandbox_policy.allow_host_execution,
+            "approved_hackathon_repos": list(self.approved_hackathon_repos),
+            "default_click_repo_url": self.default_click_repo_url,
+            "default_click_base_commit": self.default_click_base_commit,
+            "harbor_cli_bin": self.harbor_cli_bin,
         }
 
 
@@ -155,4 +172,24 @@ def get_settings() -> AppConfig:
         llm_max_retries=_parse_int("LLM_MAX_RETRIES", 2, minimum=0),
         llm_max_context_chars=_parse_int("LLM_MAX_CONTEXT_CHARS", 24_000, minimum=1000),
         sandbox_policy=sandbox_policy,
+        git_cli_bin=os.getenv("GIT_CLI_BIN", "git").strip() or "git",
+        git_clone_timeout_seconds=_parse_int("GIT_CLONE_TIMEOUT_SECONDS", 120, minimum=10),
+        harbor_cli_bin=os.getenv("HARBOR_CLI_BIN", "harbor").strip() or "harbor",
+        harbor_timeout_seconds=_parse_int("HARBOR_TIMEOUT_SECONDS", 600, minimum=30),
+        approved_hackathon_repos=_parse_csv(
+            "APPROVED_HACKATHON_REPOS",
+            (
+                "https://github.com/pallets/click",
+                "https://github.com/colinhacks/zod",
+                "https://github.com/open-source-parsers/jsoncpp",
+            ),
+        ),
+        default_click_repo_url=os.getenv(
+            "DEFAULT_CLICK_REPO_URL", "https://github.com/pallets/click"
+        ).strip()
+        or "https://github.com/pallets/click",
+        default_click_base_commit=os.getenv(
+            "DEFAULT_CLICK_BASE_COMMIT", "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+        ).strip()
+        or "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
     )

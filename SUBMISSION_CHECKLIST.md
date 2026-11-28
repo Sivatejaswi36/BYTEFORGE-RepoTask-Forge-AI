@@ -1,27 +1,28 @@
-# GitHub & Hackathon Submission Checklist
+# GitHub & Innodata Hackathon Submission Checklist
 
-## 1. Security & Secrets Hygiene
-- [x] `.env.example` contains placeholder/non-secret defaults only (no real API keys, tokens, or passwords).
-- [x] `.gitignore` excludes `.env`, `.env.local`, `.venv/`, `venv/`, `__pycache__/`, `.pytest_cache/`, `.repotask_storage/`, `frontend/node_modules/`, `frontend/dist/`, `frontend/.vite/`, and `*.tsbuildinfo`.
-- [x] Frontend code contains zero LLM API keys and stores zero secrets in `localStorage`.
-- [x] Untrusted repository execution on host is permanently blocked (`ContainerSandboxPolicy.allow_host_execution = False`).
+## 1. Track 1 & Baseline Integrity
+- [x] Official approved upstream repository allowlist configured (`https://github.com/pallets/click` default, `colinhacks/zod`, `open-source-parsers/jsoncpp`).
+- [x] Verified `pallets/click` baseline commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (`Release version 8.5.1`) cloned, checked out cleanly, and live-tested with `pytest>=8,<9` (`2350 passed, 108 skipped, 31000 deselected, 1 xfailed`).
+- [x] Safe Git ingestion service verifies full 40-char `commit_sha`, avoids shell injection (`create_subprocess_exec`), blocks symlinks/path traversal, and statically indexes baseline `pytest` node IDs.
+- [x] Hackathon Mode enforces 5 distinct `feature` tasks, rejects `bugfix` filters/outputs, and checks semantic/module diversity.
 
-## 2. Documentation & Demo Assets
-- [x] [README.md](README.md) — Overview, features, stack, quick start, doc links, known limitations.
-- [x] [SETUP.md](SETUP.md) — Windows setup, env vars, backend/frontend startup, test commands.
-- [x] [ARCHITECTURE.md](ARCHITECTURE.md) — Monorepo structure, 9 pipeline modules, API summary.
-- [x] [SECURITY.md](SECURITY.md) — Threat model, container hardening, traversal/secret controls.
-- [x] [DEMO_GUIDE.md](DEMO_GUIDE.md) — 3–5 minute evaluator walkthrough.
-- [x] [SCREENSHOT_CHECKLIST.md](SCREENSHOT_CHECKLIST.md) — Screen capture checklist.
-- [x] [DEMO_VIDEO_SCRIPT.md](DEMO_VIDEO_SCRIPT.md) — Concise presentation script.
-- [x] `demo/sample-ledger-repo/` and `demo/sample-ledger-repo.zip` — Harmless Python demo repository.
+## 2. Harbor v0.25.x Packaging & Honest Validation
+- [x] `HarborPackagerService` generates `instruction.md`, `task.toml` (`schema_version = "1.4"`, `base_commit`, `allow_internet = false`), `environment/Dockerfile`, `solution/solve.sh`, `solution/solution.patch`, `tests/test.sh`, `tests/fail_to_pass.json`, `tests/pass_to_pass.json`, and generated test files.
+- [x] Structural validator checks TOML syntax, JSON test node arrays, `instruction.md` / `Dockerfile` secrecy leaks, and runs `git apply --check` dry-run verification against baseline workspace files.
+- [x] Single-task and combined 5-task `.zip` export endpoints implemented and ZIP-extraction tested (`test_five_package_batch_patch_apply_and_combined_zip_extraction`).
+- [x] `HarborRunnerService` honestly detects host readiness (`git`, `docker`, `harbor==0.25.*`, `Python >=3.12`) and reports structured `UNAVAILABLE` states without fabricating rewards.
 
-## 3. Quality & Build Verification
+## 3. Security & Secrets Hygiene
+- [x] `.env.example` contains placeholder/non-secret defaults only; `.gitignore` excludes `.env`, `.repotask_storage/`, `.venv/`, `node_modules/`, and build artifacts.
+- [x] Frontend stores zero secrets and never executes host code (`allow_host_execution = False`).
+- [x] `backend/requirements.txt` includes `tomli` fallback for Python 3.10.
+
+## 4. Documentation & Automated Verification
+- [x] [README.md](README.md), [SETUP.md](SETUP.md), [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [DEMO_GUIDE.md](DEMO_GUIDE.md), and [docs/api-specification.md](docs/api-specification.md) aligned.
 - [x] Backend test suite passes (`python -m pytest -v`).
-- [x] Frontend test suite passes (`cd frontend && npm run test`).
-- [x] Frontend production build succeeds (`cd frontend && npm run build`).
+- [x] Frontend Vitest suite (`npm run test`) and production build (`npm run build`) pass.
 
-## 4. Manual Pre-Push Actions Required by Maintainer
-- [ ] Initialize Git repository if not yet initialized (`git init`), review `git status`, create initial commit, and push to your GitHub remote after final inspection.
-- [ ] Capture actual screenshots per [SCREENSHOT_CHECKLIST.md](SCREENSHOT_CHECKLIST.md) and record demo video per [DEMO_VIDEO_SCRIPT.md](DEMO_VIDEO_SCRIPT.md).
-- [ ] (Optional for live AI/Docker demo) Populate `.env` locally with `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`, and install/start Docker Desktop with `repotask-sandbox:base`.
+## 5. Remaining Manual Blockers Before Final Judging
+- [ ] **Configure a real LLM provider in `.env`** (`LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`) to run live 5-task synthesis, solution generation, test generation, and save 5 live packages + combined ZIP on `pallets/click`.
+- [ ] **Run live Harbor CLI v0.25.x validation (`nop` = `0.0`, `oracle` = `1.0`) in a Python >=3.12 + Docker Linux/WSL2/CI environment**, because this Windows host runs Python `3.10.0` without Docker or `harbor` installed.
+- [ ] Commit and push verified changes to GitHub (`https://github.com/Sivatejaswi36/BYTEFORGE-RepoTask-Forge-AI`) after reviewing `git status`.

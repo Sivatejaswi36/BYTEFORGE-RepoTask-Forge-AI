@@ -1,7 +1,14 @@
 import type {
   ApiErrorResponse,
+  ApprovedRepositoriesInfo,
   BenchmarkReport,
   CodingTask,
+  GitCloneRequest,
+  HackathonReportResponse,
+  HarborAgentMode,
+  HarborEnvironmentStatus,
+  HarborTaskPackage,
+  HarborValidationReport,
   HealthResponse,
   ReferenceSolution,
   RegressionReport,
@@ -99,6 +106,17 @@ export const apiClient = {
   },
 
   // Repositories
+  getApprovedRepositories(): Promise<ApprovedRepositoriesInfo> {
+    return requestJson<ApprovedRepositoriesInfo>("/repositories/approved");
+  },
+
+  cloneGitRepository(payload: GitCloneRequest): Promise<RepositoryUploadResponse> {
+    return requestJson<RepositoryUploadResponse>("/repositories/git", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
   listRepositories(): Promise<Repository[]> {
     return requestJson<Repository[]>("/repositories");
   },
@@ -259,5 +277,69 @@ export const apiClient = {
       method: "POST",
       body: JSON.stringify(payload),
     });
+  },
+
+  // Harbor v0.25.x Packaging & Agent Validation
+  getHarborEnvironment(): Promise<HarborEnvironmentStatus> {
+    return requestJson<HarborEnvironmentStatus>("/harbor/environment");
+  },
+
+  listHarborPackages(repoId: string): Promise<HarborTaskPackage[]> {
+    return requestJson<HarborTaskPackage[]>(`/harbor/packages/${repoId}`);
+  },
+
+  createHarborPackage(payload: {
+    repository_id: string;
+    task_id: string;
+    solution_id: string;
+    test_suite_id: string;
+    license_name?: string;
+  }): Promise<HarborTaskPackage> {
+    return requestJson<HarborTaskPackage>("/harbor/packages", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  createHarborPackagesBatch(payload: {
+    repository_id: string;
+    task_ids?: string[];
+    license_name?: string;
+  }): Promise<HarborTaskPackage[]> {
+    return requestJson<HarborTaskPackage[]>("/harbor/packages/batch", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  getHarborPackageDownloadUrl(packageId: string): string {
+    return `${getApiBaseUrl()}/harbor/package/${packageId}/download`;
+  },
+
+  getHarborBatchDownloadUrl(repoId: string): string {
+    return `${getApiBaseUrl()}/harbor/packages/${repoId}/download`;
+  },
+
+  listHarborValidations(repoId: string): Promise<HarborValidationReport[]> {
+    return requestJson<HarborValidationReport[]>(`/harbor/validations/${repoId}`);
+  },
+
+  validateHarborPackage(payload: {
+    package_id: string;
+    modes?: HarborAgentMode[];
+    timeout_seconds?: number;
+  }): Promise<HarborValidationReport> {
+    return requestJson<HarborValidationReport>("/harbor/validate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  getHackathonReport(repoId: string): Promise<HackathonReportResponse> {
+    return requestJson<HackathonReportResponse>(`/harbor/report/${repoId}`);
+  },
+
+  getHackathonReportMarkdownUrl(repoId: string): string {
+    return `${getApiBaseUrl()}/harbor/report/${repoId}/markdown`;
   },
 };

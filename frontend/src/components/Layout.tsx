@@ -8,6 +8,7 @@ export type NavSection =
   | "tasks"
   | "solutions"
   | "tests"
+  | "harbor"
   | "validation"
   | "regression"
   | "reports"
@@ -19,6 +20,7 @@ export const NAV_ITEMS: Array<{ id: NavSection; label: string; group: string }> 
   { id: "tasks", label: "Task Generator", group: "AI Synthesis" },
   { id: "solutions", label: "Solutions", group: "AI Synthesis" },
   { id: "tests", label: "Test Suites", group: "AI Synthesis" },
+  { id: "harbor", label: "Harbor v0.25", group: "Harbor Export" },
   { id: "validation", label: "Validation", group: "Sandbox Verification" },
   { id: "regression", label: "Regression", group: "Sandbox Verification" },
   { id: "reports", label: "Reports", group: "Sandbox Verification" },

@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
+    harbor,
     regression,
     reports,
     repositories,
@@ -22,3 +23,4 @@ router.include_router(tests.router)
 router.include_router(validation.router)
 router.include_router(regression.router)
 router.include_router(reports.router)
+router.include_router(harbor.router)

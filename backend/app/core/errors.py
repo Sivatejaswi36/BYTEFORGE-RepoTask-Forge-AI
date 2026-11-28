@@ -91,6 +91,27 @@ class UnsupportedRuntimeError(ForgeError):
     error_code = "UNSUPPORTED_RUNTIME"
 
 
+class GitIngestionError(ForgeError):
+    """Raised when cloning or checking out an upstream Git repository fails or violates allowlist."""
+
+    status_code = 400
+    error_code = "GIT_INGESTION_FAILED"
+
+
+class HarborUnavailableError(ForgeError):
+    """Raised when Harbor v0.25.x CLI, Python >=3.12, or Docker runtime is unavailable."""
+
+    status_code = 503
+    error_code = "HARBOR_UNAVAILABLE"
+
+
+class HarborValidationError(ForgeError):
+    """Raised when a Harbor v0.25.x package fails structural or contract validation."""
+
+    status_code = 422
+    error_code = "HARBOR_VALIDATION_FAILED"
+
+
 class NotImplementedServiceError(ForgeError):
     """Raised explicitly by Phase 1 service contracts pending Phase 2+ execution."""
 

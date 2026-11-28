@@ -1,11 +1,10 @@
-"""System health and Phase 1 capability inspection endpoints."""
-
-import shutil
+"""System health and pipeline capability inspection endpoints."""
 
 from fastapi import APIRouter, Depends
 
 from app.core.config import AppConfig, get_settings
 from app.models.common import HealthResponse, ServiceCapability
+from app.services.harbor_runner import HarborRunnerService
 from app.services.interfaces import get_capability_catalog
 
 router = APIRouter(tags=["System"])
@@ -13,14 +12,19 @@ router = APIRouter(tags=["System"])
 
 @router.get("/health", response_model=HealthResponse, summary="Platform health and redacted config")
 async def get_health(config: AppConfig = Depends(get_settings)) -> HealthResponse:
-    """Return operational status, current phase, sandbox readiness, and redacted runtime config."""
-    docker_ok = shutil.which(config.sandbox_policy.runtime) is not None
+    """Return operational status, runtime tool readiness, and redacted runtime config."""
+    env_status = await HarborRunnerService(config).inspect_environment()
     return HealthResponse(
         status="ok",
-        phase="Phase 5 - Full-Stack Platform Integration",
+        phase="Phase 6 + Innodata Hackathon (Harbor v0.25.x)",
         version=config.app_version,
         sandbox_enforced=not config.sandbox_policy.allow_host_execution,
-        docker_available=docker_ok,
+        docker_available=env_status.docker_available,
+        git_available=env_status.git_available,
+        harbor_available=env_status.harbor_available,
+        harbor_version=env_status.harbor_version,
+        python_version=env_status.python_version,
+        harbor_python_compatible=env_status.harbor_python_compatible,
         configuration=config.safe_summary(),
     )
 

@@ -11,6 +11,7 @@ from pydantic import ValidationError
 from app.core.config import AppConfig
 from app.core.errors import ResourceNotFoundError, SecurityPolicyError
 from app.core.logging import get_logger
+from app.models.harbor import HarborTaskPackage, HarborValidationReport
 from app.models.repository import Repository, RepositoryAnalysisResponse
 from app.models.solution import ReferenceSolution
 from app.models.task import CodingTask
@@ -330,4 +331,71 @@ class LocalRepositoryStorage:
             for entry in sorted(rep_dir.glob("*.json"))
         ]
         items.sort(key=lambda item: item.generated_at, reverse=True)
+        return items
+
+    # ------------------------------------------------------------------
+    # Harbor v0.25.x package and validation report persistence
+    # ------------------------------------------------------------------
+
+    def harbor_root_dir(self, repo_id: UUID) -> Path:
+        root = (self.repo_dir(repo_id) / "harbor_packages").resolve()
+        if not root.is_relative_to(self.repo_dir(repo_id).resolve()):
+            raise SecurityPolicyError("Harbor package root escapes repository root.")
+        return root
+
+    def save_harbor_package(self, package: HarborTaskPackage) -> None:
+        self.load_repository(package.repository_id)
+        path = self._artifact_path(package.repository_id, "harbor_manifests", package.id)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(package.model_dump_json(indent=2), encoding="utf-8")
+
+    def load_harbor_package(self, repo_id: UUID, package_id: UUID) -> HarborTaskPackage:
+        self.load_repository(repo_id)
+        path = self._artifact_path(repo_id, "harbor_manifests", package_id)
+        if not path.is_file():
+            raise ResourceNotFoundError(
+                f"HarborTaskPackage '{package_id}' was not found for repository '{repo_id}'.",
+                error_code="HARBOR_PACKAGE_NOT_FOUND",
+                details={"repository_id": str(repo_id), "package_id": str(package_id)},
+            )
+        return HarborTaskPackage.model_validate_json(path.read_text(encoding="utf-8"))
+
+    def find_harbor_package(self, package_id: UUID) -> HarborTaskPackage:
+        for repo in self.list_repositories():
+            if self._artifact_path(repo.id, "harbor_manifests", package_id).is_file():
+                return self.load_harbor_package(repo.id, package_id)
+        raise ResourceNotFoundError(
+            f"HarborTaskPackage '{package_id}' was not found in any repository.",
+            error_code="HARBOR_PACKAGE_NOT_FOUND",
+            details={"package_id": str(package_id)},
+        )
+
+    def list_harbor_packages(self, repo_id: UUID) -> list[HarborTaskPackage]:
+        self.load_repository(repo_id)
+        manifest_dir = self.repo_dir(repo_id) / "harbor_manifests"
+        if not manifest_dir.is_dir():
+            return []
+        items = [
+            HarborTaskPackage.model_validate_json(entry.read_text(encoding="utf-8"))
+            for entry in sorted(manifest_dir.glob("*.json"))
+        ]
+        items.sort(key=lambda item: item.created_at, reverse=True)
+        return items
+
+    def save_harbor_validation(self, report: HarborValidationReport) -> None:
+        self.load_repository(report.repository_id)
+        path = self._artifact_path(report.repository_id, "harbor_validations", report.id)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(report.model_dump_json(indent=2), encoding="utf-8")
+
+    def list_harbor_validations(self, repo_id: UUID) -> list[HarborValidationReport]:
+        self.load_repository(repo_id)
+        val_dir = self.repo_dir(repo_id) / "harbor_validations"
+        if not val_dir.is_dir():
+            return []
+        items = [
+            HarborValidationReport.model_validate_json(entry.read_text(encoding="utf-8"))
+            for entry in sorted(val_dir.glob("*.json"))
+        ]
+        items.sort(key=lambda item: item.executed_at, reverse=True)
         return items

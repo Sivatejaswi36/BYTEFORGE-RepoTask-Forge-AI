@@ -2,9 +2,10 @@
 
 ## Prerequisites
 
-- **Python:** 3.10+ (`python --version`)
+- **Python:** 3.10+ for RepoTask Forge AI API (`python --version`). Note: **Harbor CLI v0.25.x requires Python ≥3.12** plus Docker Desktop to run `harbor run` (`nop`/`oracle`) live on a host.
+- **Git:** `git --version` (for verified upstream `pallets/click` cloning)
 - **Node.js & npm:** Node 20+ / 22+ (`node --version`, `npm --version`)
-- **Docker Desktop (Optional for static/AI phases, Required for live container validation/regression):** `docker --version`
+- **Docker Desktop (Optional for static/packaging phases, Required for live container validation/Harbor runs):** `docker --version`
 
 ---
 
@@ -33,6 +34,10 @@ Copy-Item .env.example .env
 | `SANDBOX_RUNTIME` | `docker` | Container CLI binary |
 | `SANDBOX_IMAGE` | `repotask-sandbox:base` | Base Python container image |
 | `SANDBOX_NETWORK_DISABLED` | `true` | Must remain `true` (`--network=none`) |
+| `APPROVED_HACKATHON_REPOS` | `pallets/click,colinhacks/zod,open-source-parsers/jsoncpp` | Allowed HTTPS Git URLs |
+| `DEFAULT_CLICK_REPO_URL` | `https://github.com/pallets/click` | Default Hackathon repository |
+| `DEFAULT_CLICK_BASE_COMMIT` | `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` | Pinned Click baseline commit |
+| `HARBOR_CLI_BIN` | `harbor` | Harbor v0.25.x CLI executable |
 
 For frontend overrides, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE_URL` (defaults to `/api/v1` via Vite proxy).
 

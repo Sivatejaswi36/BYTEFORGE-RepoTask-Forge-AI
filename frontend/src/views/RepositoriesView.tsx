@@ -1,6 +1,11 @@
-import { useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import { ApiClientError, apiClient } from "../services/apiClient";
-import type { FileTreeNode, Repository, RepositoryAnalysisResponse } from "../types/api";
+import type {
+  ApprovedRepositoriesInfo,
+  FileTreeNode,
+  Repository,
+  RepositoryAnalysisResponse,
+} from "../types/api";
 import { EmptyState, ErrorBanner, LoadingState, SectionHeader, StatusBadge } from "../components/ui";
 
 interface RepositoriesViewProps {
@@ -67,6 +72,46 @@ export function RepositoriesView({
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
   const [error, setError] = useState<ApiClientError | string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
+
+  // Verified Upstream Git Cloning (Hackathon Track 1)
+  const [approvedInfo, setApprovedInfo] = useState<ApprovedRepositoriesInfo | null>(null);
+  const [gitUrl, setGitUrl] = useState("https://github.com/pallets/click");
+  const [gitName, setGitName] = useState("click");
+  const [commitSha, setCommitSha] = useState("cf19179e8e2fd54c601378cec9e0d21bb12b6fb1");
+  const [verifyBaseline, setVerifyBaseline] = useState(false);
+  const [cloning, setCloning] = useState(false);
+
+  useEffect(() => {
+    void apiClient.getApprovedRepositories().then((info) => {
+      setApprovedInfo(info);
+      setGitUrl(info.default_click_repo_url);
+      setCommitSha(info.default_click_base_commit);
+    }).catch(() => undefined);
+  }, []);
+
+  const handleGitClone = async () => {
+    setError(null);
+    setUploadSuccess(null);
+    setCloning(true);
+    try {
+      const result = await apiClient.cloneGitRepository({
+        name: gitName.trim() || "click",
+        source_type: "git_https",
+        git_url: gitUrl.trim(),
+        commit_sha: commitSha.trim() || undefined,
+        hackathon_mode: true,
+        verify_baseline_tests: verifyBaseline,
+      });
+      setUploadSuccess(
+        `Cloned '${result.repository.name}' at verified commit ${result.repository.commit_sha ?? "HEAD"} (${result.repository.total_files} files, ${result.repository.baseline_test_count ?? 0} baseline tests indexed).`
+      );
+      onRepositoryUploaded(result.repository);
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err : err instanceof Error ? err.message : "Git clone failed");
+    } finally {
+      setCloning(false);
+    }
+  };
 
   const handleFileUpload = async (file: File) => {
     setError(null);
@@ -135,6 +180,82 @@ export function RepositoriesView({
       />
 
       <ErrorBanner error={error} onDismiss={() => setError(null)} />
+
+      {/* Verified Approved Git Clone (Innodata Hackathon) */}
+      <section className="rounded-xl border border-violet-500/30 bg-[#0c1220] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-violet-300">
+              Innodata Hackathon — Clone Approved Upstream Repository
+            </h3>
+            <p className="mt-1 text-xs text-slate-400">
+              Clones allowlisted GitHub repositories (default: pallets/click at verified baseline commit) without executing untrusted repo code on host.
+            </p>
+          </div>
+          <StatusBadge tone="violet">Pinned Commit Verified</StatusBadge>
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          <div>
+            <label htmlFor="approved-repo-select" className="block text-xs font-medium text-slate-300">
+              Approved Repository URL
+            </label>
+            <select
+              id="approved-repo-select"
+              value={gitUrl}
+              onChange={(e) => {
+                const url = e.target.value;
+                setGitUrl(url);
+                const slug = url.split("/").pop() ?? "repo";
+                setGitName(slug);
+                if (url !== approvedInfo?.default_click_repo_url) setCommitSha("");
+                else setCommitSha(approvedInfo?.default_click_base_commit ?? "");
+              }}
+              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#070b14] px-3 py-2 font-mono text-xs text-slate-100"
+            >
+              {(approvedInfo?.approved_repositories ?? [
+                "https://github.com/pallets/click",
+                "https://github.com/colinhacks/zod",
+                "https://github.com/open-source-parsers/jsoncpp",
+              ]).map((url) => (
+                <option key={url} value={url}>
+                  {url}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="git-commit-input" className="block text-xs font-medium text-slate-300">
+              Pinned Base Commit SHA (40-char)
+            </label>
+            <input
+              id="git-commit-input"
+              type="text"
+              value={commitSha}
+              onChange={(e) => setCommitSha(e.target.value)}
+              placeholder="40-char hex commit hash"
+              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#070b14] px-3 py-2 font-mono text-xs text-slate-100"
+            />
+          </div>
+          <div className="flex flex-col justify-between gap-2">
+            <label className="mt-5 flex items-center gap-2 text-xs text-slate-300">
+              <input
+                type="checkbox"
+                checked={verifyBaseline}
+                onChange={(e) => setVerifyBaseline(e.target.checked)}
+              />
+              Run Docker baseline tests (if Docker available)
+            </label>
+            <button
+              type="button"
+              disabled={cloning}
+              onClick={() => void handleGitClone()}
+              className="rounded-lg bg-gradient-to-r from-violet-600 to-blue-600 px-4 py-2 text-xs font-semibold text-white hover:from-violet-500 hover:to-blue-500 disabled:opacity-50"
+            >
+              {cloning ? "Cloning & Indexing..." : "Clone Verified Repository"}
+            </button>
+          </div>
+        </div>
+      </section>
 
       {uploadSuccess && (
         <div

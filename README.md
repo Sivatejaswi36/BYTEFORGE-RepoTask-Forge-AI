@@ -6,9 +6,10 @@
 
 ## Key Features
 
-- **Safe Repository Ingestion:** Accepts `.zip` uploads via multipart, raw binary, or base64 JSON; enforces byte/file limits and rejects path traversal, symlinks, encrypted entries, and zip bombs.
+- **Safe Repository Ingestion (ZIP & Verified Git Clone):** Accepts `.zip` uploads AND clones approved upstream HTTPS Git repositories (`pallets/click` default at pinned commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, `colinhacks/zod`, `open-source-parsers/jsoncpp`) into isolated storage with baseline test node indexing.
 - **Static Analysis & Code Understanding:** Builds a repository file tree, detects languages, READMEs, configs, and test directories, excludes binary/secret/oversized files, and parses Python AST & JS/TS symbols without executing repository code.
-- **Provider-Independent AI Synthesis:** Supports `openai`, `openai_compatible`, `anthropic`, and `gemini` via environment configuration with timeouts, retries, and strict Pydantic validation. Fails explicitly (`503 AI_PROVIDER_NOT_CONFIGURED`) when unconfigured—never generates fake AI data.
+- **Provider-Independent AI Synthesis & Hackathon Mode:** Supports `openai`, `openai_compatible`, `anthropic`, and `gemini` via environment configuration with timeouts, retries, and strict Pydantic validation. Includes Track 1 Hackathon Mode enforcing 5 distinct feature tasks and rejecting bugfix-only tasks. Fails explicitly (`503 AI_PROVIDER_NOT_CONFIGURED`) when unconfigured—never generates fake AI data.
+- **Harbor v0.25.x Packager & Validator:** Generates complete validated Harbor task packages (`instruction.md`, `task.toml`, `environment/Dockerfile`, `solution/solve.sh`, `solution/solution.patch`, `tests/test.sh`, `fail_to_pass.json`, `pass_to_pass.json`), exports single/batch ZIPs, and runs `harbor run` (`nop` / `oracle`) or reports honest host unavailability (`Python >=3.12` / `Docker` / `harbor==0.25.*`).
 - **Transparent Quality Scoring:** Evaluates generated tasks across requirement clarity, acceptance criteria completeness, repository relevance, testability, and difficulty consistency.
 - **Container-Isolated Validation & Regression:** Designed for ephemeral `--network=none` Docker execution with non-root user, dropped capabilities, read-only rootfs, and CPU/memory/PID/timeout caps. Never falls back to host execution.
 - **Professional Developer UI:** Responsive React + TypeScript + Tailwind dark console covering all 9 pipeline stages, honest `EXECUTION_UNAVAILABLE` / `LLM_UNCONFIGURED` states, and audit-ready JSON/Markdown reports.
@@ -57,7 +58,7 @@ Open `http://127.0.0.1:5173` in your browser. API docs are at `http://127.0.0.1:
 
 ## Known Limitations
 
-- **Docker Required for Live Validation/Regression:** Untrusted code never executes on the host. If Docker is not installed or running, `/api/v1/validation/run` and `/api/v1/regression/run` return `503 SANDBOX_RUNTIME_UNAVAILABLE` and the UI displays `EXECUTION_UNAVAILABLE`.
+- **Docker & Python >=3.12 Required for Live Container / Harbor Execution:** Untrusted code never executes on the host. When Docker or Harbor v0.25.x (`requires_python >= 3.12`) is unavailable on the host, container validation returns `503 SANDBOX_RUNTIME_UNAVAILABLE` and Harbor agent validation (`nop`/`oracle`) returns structured `UNAVAILABLE` diagnostics without fabricating rewards.
 - **LLM API Key Required for AI Synthesis:** `/api/v1/tasks/generate`, `/solutions/generate`, and `/tests/generate` require `LLM_PROVIDER`, `LLM_MODEL`, and `LLM_API_KEY`.
 - **Supported Container Runtimes:** Python (`pytest`, `unittest`) is registered in `RuntimeRegistry`; other languages return `422 UNSUPPORTED_RUNTIME`.
-- **Remote Git Cloning:** `git_https` ingestion remains deferred (`501 PHASE1_NOT_IMPLEMENTED`).
+- **Git Allowlist Enforcement:** `git_https` ingestion permits only approved Hackathon upstream repositories configured in `APPROVED_HACKATHON_REPOS`.

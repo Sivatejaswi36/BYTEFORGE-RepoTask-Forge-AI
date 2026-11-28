@@ -5,6 +5,9 @@ import { ApiClientError, apiClient } from "./services/apiClient";
 import type {
   BenchmarkReport,
   CodingTask,
+  HarborEnvironmentStatus,
+  HarborTaskPackage,
+  HarborValidationReport,
   HealthResponse,
   ReferenceSolution,
   RegressionReport,
@@ -15,6 +18,7 @@ import type {
   ValidationResult,
 } from "./types/api";
 import { DashboardView } from "./views/DashboardView";
+import { HarborView } from "./views/HarborView";
 import { RegressionView } from "./views/RegressionView";
 import { ReportsView } from "./views/ReportsView";
 import { RepositoriesView } from "./views/RepositoriesView";
@@ -40,6 +44,9 @@ export default function App() {
   const [validations, setValidations] = useState<ValidationResult[]>([]);
   const [regressions, setRegressions] = useState<RegressionReport[]>([]);
   const [reports, setReports] = useState<BenchmarkReport[]>([]);
+  const [harborPackages, setHarborPackages] = useState<HarborTaskPackage[]>([]);
+  const [harborValidations, setHarborValidations] = useState<HarborValidationReport[]>([]);
+  const [harborEnv, setHarborEnv] = useState<HarborEnvironmentStatus | null>(null);
   const [repoArtifactsLoading, setRepoArtifactsLoading] = useState(false);
   const [globalError, setGlobalError] = useState<ApiClientError | string | null>(null);
   const [analyzingFromDash, setAnalyzingFromDash] = useState(false);
@@ -54,12 +61,14 @@ export default function App() {
     setHealthError(null);
     setGlobalError(null);
     try {
-      const [healthData, repoList] = await Promise.all([
+      const [healthData, repoList, envStatus] = await Promise.all([
         apiClient.getHealth(),
         apiClient.listRepositories(),
+        apiClient.getHarborEnvironment().catch(() => null),
       ]);
       setHealth(healthData);
       setRepositories(repoList);
+      setHarborEnv(envStatus);
       setSelectedRepoId((prev) => {
         if (prev && repoList.some((r) => r.id === prev)) return prev;
         return repoList[0]?.id ?? "";
@@ -83,6 +92,8 @@ export default function App() {
       setValidations([]);
       setRegressions([]);
       setReports([]);
+      setHarborPackages([]);
+      setHarborValidations([]);
       return;
     }
     setRepoArtifactsLoading(true);
@@ -95,6 +106,8 @@ export default function App() {
         validationList,
         regressionList,
         reportList,
+        pkgList,
+        harborValList,
       ] = await Promise.all([
         apiClient.getRepositoryAnalysis(repoId).catch((err) => {
           if (err instanceof ApiClientError && err.status === 404) return null;
@@ -106,6 +119,8 @@ export default function App() {
         apiClient.listValidations(repoId),
         apiClient.listRegressions(repoId),
         apiClient.listReports(repoId),
+        apiClient.listHarborPackages(repoId).catch(() => []),
+        apiClient.listHarborValidations(repoId).catch(() => []),
       ]);
       setAnalysis(analysisMaybe);
       setTasks(taskList);
@@ -114,6 +129,8 @@ export default function App() {
       setValidations(validationList);
       setRegressions(regressionList);
       setReports(reportList);
+      setHarborPackages(pkgList);
+      setHarborValidations(harborValList);
     } catch (err) {
       setGlobalError(err instanceof ApiClientError ? err : "Failed to load repository artifacts");
     } finally {
@@ -251,6 +268,32 @@ export default function App() {
           defaultFramework={defaultFramework}
           onTestSuiteGenerated={(suite) => {
             setTestSuites((prev) => [suite, ...prev]);
+          }}
+        />
+      )}
+
+      {section === "harbor" && (
+        <HarborView
+          key={`harbor-${selectedRepoId || "none"}`}
+          selectedRepo={selectedRepo}
+          tasks={tasks}
+          solutions={solutions}
+          testSuites={testSuites}
+          packages={harborPackages}
+          harborEnv={harborEnv}
+          harborValidations={harborValidations}
+          loading={repoArtifactsLoading}
+          onPackageCreated={(pkg) => {
+            setHarborPackages((prev) => [pkg, ...prev.filter((p) => p.id !== pkg.id)]);
+          }}
+          onPackagesBatchCreated={(pkgs) => {
+            setHarborPackages((prev) => {
+              const ids = new Set(pkgs.map((p) => p.id));
+              return [...pkgs, ...prev.filter((p) => !ids.has(p.id))];
+            });
+          }}
+          onValidationRecorded={(rep) => {
+            setHarborValidations((prev) => [rep, ...prev]);
           }}
         />
       )}

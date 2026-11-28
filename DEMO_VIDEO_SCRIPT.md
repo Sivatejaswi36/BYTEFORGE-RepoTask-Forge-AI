@@ -1,21 +1,17 @@
 # Demo Video Script (~3.5 Minutes) — BYTEFORGE RepoTask Forge AI
 
-## Scene 1 — Hook & Architecture (0:00 – 0:35)
-- **Visual:** Show **Dashboard** (`http://127.0.0.1:5173`) with `BYTEFORGE presents RepoTask Forge AI` and `API Connected`.
-- **Narration:** "Hi, we're BYTEFORGE presenting RepoTask Forge AI—an engineering platform that turns real software repositories into grounded coding tasks, candidate solutions, and verified test suites without ever executing untrusted code on the host."
+## Scene 1 — Platform & Honest Diagnostics (0:00 – 0:40)
+- **Visual:** **Dashboard** -> **Harbor v0.25** host readiness card.
+- **Narration:** "Hi, we're BYTEFORGE presenting RepoTask Forge AI for Track 1. Everything is built on strict engineering honesty: our dashboard and Harbor validator inspect real host capabilities—Git, Python, Docker, and Harbor CLI—and explicitly report `UNAVAILABLE` if runtimes are absent."
 
-## Scene 2 — Safe ZIP Ingestion & Static Analysis (0:35 – 1:25)
-- **Visual:** Switch to **Repositories**. Drag and drop `demo/sample-ledger-repo.zip`. Click **Run Static Analysis**. Expand the file tree and point to language/test framework badges and AST symbol count.
-- **Narration:** "We start by uploading a Python repository archive. Our ingestion pipeline enforces size caps, rejects path traversal and symlinks, and isolates files by repository UUID. Static analysis inspects the file tree, excludes secrets and binaries, and parses Python AST symbols without executing a single line of repository code."
+## Scene 2 — Approved `pallets/click` Cloning & Static AST Analysis (0:40 – 1:30)
+- **Visual:** **Repositories** -> select `https://github.com/pallets/click` with commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, click **Clone Verified Repository**, then **Run Static Analysis**.
+- **Narration:** "We clone only allowlisted upstream repositories at verified 40-character commits, collect baseline pytest node IDs statically via AST, and extract symbols with zero untrusted host execution."
 
-## Scene 3 — AI Synthesis & Honest Configuration States (1:25 – 2:20)
-- **Visual:** Walk through **Task Generator**, **Solutions**, and **Test Suites**. *(If running with a configured LLM key, generate a task for `ledger/calculator.py`, show the 5-dimension quality rubric, generate a proposed diff, and generate a test suite. If running offline/unconfigured, show the `LLM_UNCONFIGURED` guardrails and `503` response.)*
-- **Narration:** "Our provider-independent LLM layer supports OpenAI-compatible, Anthropic, and Gemini models. Every generated task is scored across clarity, completeness, repository relevance, testability, and difficulty consistency. Proposed diffs are stored separately so the original repository stays untouched, and test syntax validation is strictly separated from actual execution."
+## Scene 3 — 5-Task Feature Synthesis, Solutions & Tests (1:30 – 2:20)
+- **Visual:** **Task Generator** (Hackathon Mode checked) -> **Solutions** -> **Test Suites**.
+- **Narration:** "Hackathon Mode enforces 5 distinct non-bugfix feature tasks scored on a 5-dimension rubric, paired with isolated unified-diff patches and pytest feature suites."
 
-## Scene 4 — Isolated Sandbox Verification & Reports (2:20 – 3:15)
-- **Visual:** Open **Validation**, **Regression**, and **Reports**. Highlight `EXECUTION_UNAVAILABLE` when Docker is absent (or run Docker `--network=none` validation if available), then click **Generate Report** on **Reports** (`Markdown + JSON`).
-- **Narration:** "Execution runs exclusively inside ephemeral, network-disabled, non-root Docker containers with CPU, memory, and PID limits. If Docker is unavailable, we refuse host fallback and surface `EXECUTION_UNAVAILABLE`. Finally, our reporting engine compiles an honest JSON and Markdown verification report strictly from observed runs."
-
-## Scene 5 — Closing (3:15 – 3:30)
-- **Visual:** Return to **Dashboard** showing live counts and 6-stage workflow tracker.
-- **Narration:** "RepoTask Forge AI is modular, security-audited, and backed by 74 automated backend and frontend tests. Thank you for watching."
+## Scene 4 — Harbor v0.25.x Packaging, ZIP Export & Reports (2:20 – 3:30)
+- **Visual:** **Harbor v0.25** file inspector, **Download All Packages (.zip)**, **Run nop + oracle** diagnostics, and **Reports** -> **Download Hackathon Report (.md)**.
+- **Narration:** "Harbor Packager outputs validated `task.toml`, secrecy-checked `instruction.md`, `Dockerfile`, `solve.sh`, `test.sh`, `fail_to_pass.json`, and `pass_to_pass.json`, plus combined ZIP export and downloadable compliance reports."

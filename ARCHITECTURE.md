@@ -38,10 +38,11 @@ repotask-forge-ai/
 ## API Endpoint Summary
 
 - `GET /api/v1/health`, `GET /api/v1/capabilities`
-- `POST /api/v1/repositories/upload`, `GET /api/v1/repositories`, `GET /api/v1/repositories/{repo_id}`, `POST /api/v1/repositories/{repo_id}/analyze`, `GET /api/v1/repositories/{repo_id}/analysis`
+- `GET /api/v1/repositories/approved`, `POST /api/v1/repositories/git`, `POST /api/v1/repositories/upload`, `GET /api/v1/repositories`, `GET /api/v1/repositories/{repo_id}`, `POST /api/v1/repositories/{repo_id}/analyze`, `GET /api/v1/repositories/{repo_id}/analysis`
 - `POST /api/v1/tasks/generate`, `GET /api/v1/tasks/{repo_id}`, `GET /api/v1/tasks/{repo_id}/{task_id}`
 - `POST /api/v1/solutions/generate`, `GET /api/v1/solutions/{repo_id}`, `GET /api/v1/solutions/{repo_id}/{solution_id}`
 - `POST /api/v1/tests/generate`, `GET /api/v1/tests/{repo_id}`, `GET /api/v1/tests/{repo_id}/{suite_id}`
+- `GET /api/v1/harbor/environment`, `POST /api/v1/harbor/packages`, `POST /api/v1/harbor/packages/batch`, `GET /api/v1/harbor/package/{package_id}/download`, `GET /api/v1/harbor/packages/{repo_id}/download`, `POST /api/v1/harbor/validate`, `GET /api/v1/harbor/report/{repo_id}`
 - `POST /api/v1/validation/run`, `GET /api/v1/validation/{repo_id}`, `GET /api/v1/validation/{repo_id}/{validation_id}`
 - `POST /api/v1/regression/run`, `GET /api/v1/regression/{repo_id}`, `GET /api/v1/regression/{repo_id}/{report_id}`
 - `POST /api/v1/reports/generate`, `GET /api/v1/reports/{repo_id}`, `GET /api/v1/reports/{repo_id}/{report_id}`

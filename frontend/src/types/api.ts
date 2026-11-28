@@ -45,6 +45,11 @@ export interface HealthResponse {
   version: string;
   sandbox_enforced: boolean;
   docker_available: boolean;
+  git_available?: boolean;
+  harbor_available?: boolean;
+  harbor_version?: string | null;
+  python_version?: string | null;
+  harbor_python_compatible?: boolean;
   configuration: HealthConfiguration;
   timestamp: string;
 }
@@ -70,8 +75,29 @@ export interface Repository {
   total_bytes: number;
   primary_language: string | null;
   detected_frameworks: string[];
+  baseline_verified?: boolean;
+  baseline_test_status?: string;
+  baseline_test_count?: number;
+  baseline_tests?: string[];
+  hackathon_approved?: boolean;
   files: RepositoryFile[];
   created_at: string;
+}
+
+export interface ApprovedRepositoriesInfo {
+  approved_repositories: string[];
+  default_click_repo_url: string;
+  default_click_base_commit: string;
+}
+
+export interface GitCloneRequest {
+  name: string;
+  source_type: "git_https";
+  git_url: string;
+  git_ref?: string;
+  commit_sha?: string;
+  hackathon_mode?: boolean;
+  verify_baseline_tests?: boolean;
 }
 
 export interface RepositoryUploadResponse {
@@ -188,6 +214,7 @@ export interface TaskGenerationRequest {
   difficulty_filter: TaskDifficulty[];
   category_filter: TaskCategory[];
   focus_paths: string[];
+  hackathon_mode?: boolean;
 }
 
 export interface TaskGenerationResponse {
@@ -376,4 +403,96 @@ export interface ApiErrorResponse {
   };
   request_id: string | null;
   timestamp: string;
+}
+
+// Harbor v0.25.x Types
+export type HarborAgentMode = "nop" | "oracle";
+export type HarborValidationStatus = "passed" | "failed" | "unavailable" | "errored";
+
+export interface HarborPackageValidationResult {
+  is_valid: boolean;
+  errors: string[];
+  warnings: string[];
+  checked_files: string[];
+  toml_parsed: boolean;
+  schema_version: string | null;
+  base_commit: string | null;
+}
+
+export interface HarborTaskPackage {
+  id: string;
+  repository_id: string;
+  task_id: string;
+  solution_id: string;
+  test_suite_id: string;
+  task_slug: string;
+  package_dir: string;
+  repo_slug: string;
+  base_commit: string;
+  fail_to_pass: string[];
+  pass_to_pass: string[];
+  files: Record<string, string>;
+  validation: HarborPackageValidationResult;
+  created_at: string;
+}
+
+export interface HarborEnvironmentStatus {
+  git_available: boolean;
+  git_version: string | null;
+  docker_available: boolean;
+  docker_version: string | null;
+  harbor_available: boolean;
+  harbor_version: string | null;
+  harbor_version_compatible: boolean;
+  python_version: string;
+  harbor_python_compatible: boolean;
+  can_run_harbor: boolean;
+  blocking_reasons: string[];
+}
+
+export interface HarborAgentModeResult {
+  mode: HarborAgentMode;
+  command: string[];
+  status: HarborValidationStatus;
+  expected_reward: number;
+  observed_reward: number | null;
+  reward_matched: boolean;
+  exit_code: number | null;
+  stdout: string;
+  stderr: string;
+  output_dir: string | null;
+  error_reason: string | null;
+  duration_seconds: number;
+}
+
+export interface HarborValidationReport {
+  id: string;
+  package_id: string;
+  task_id: string;
+  repository_id: string;
+  environment: HarborEnvironmentStatus;
+  results: HarborAgentModeResult[];
+  overall_status: HarborValidationStatus;
+  summary: string;
+  executed_at: string;
+}
+
+export interface HackathonReportResponse {
+  repository_id: string;
+  repository_name: string;
+  repo_url: string;
+  base_commit: string | null;
+  baseline_verified: boolean;
+  baseline_test_count: number;
+  task_count: number;
+  feature_only_compliant: boolean;
+  distinct_task_count: number;
+  package_count: number;
+  valid_package_count: number;
+  harbor_environment: HarborEnvironmentStatus;
+  tasks: Array<Record<string, unknown>>;
+  packages: Array<Record<string, unknown>>;
+  harbor_validations: HarborValidationReport[];
+  markdown_report: string;
+  generated_at: string;
 }

@@ -1,74 +1,32 @@
-# Hackathon Demo Guide (3–5 Minute Walkthrough) — BYTEFORGE RepoTask Forge AI
+# Innodata Hackathon Demo Guide — BYTEFORGE RepoTask Forge AI
 
-## 1. Pitch Framing (30 Seconds)
-
-- **Team / Brand:** **BYTEFORGE presents RepoTask Forge AI**
-- **Problem Statement:** AI coding benchmarks and engineering onboarding tasks are often toy problems detached from real repositories—or worse, unverified LLM outputs with hallucinated file paths, broken tests, or unsafe host execution.
-- **Proposed Solution:** RepoTask Forge AI is a modular, security-first Coding Task Factory. It ingests real repository archives safely, builds static AST/structure understanding without executing untrusted code, synthesizes grounded coding tasks with transparent quality rubrics, generates proposed solutions and requirement-linked test suites, and verifies them inside isolated `--network=none` Docker containers.
-- **Main Features & Stack:**
-  - **Backend:** Python 3.10+, FastAPI, Pydantic v2, HTTPX (OpenAI-compatible / Anthropic / Gemini adapters), Docker/OCI `ContainerSandboxPolicy`.
-  - **Frontend:** React 18, TypeScript, Vite 6, Tailwind CSS 3 (`#070b14` dark developer platform UI).
-  - **Demo Asset:** `demo/sample-ledger-repo.zip` (harmless Python calculator repository).
+## 1. Pitch & Architecture Summary (30s)
+- **Team / Project:** **BYTEFORGE presents RepoTask Forge AI**
+- **Mission:** Convert approved real-world repositories (default: `https://github.com/pallets/click` pinned at `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`) into 5 distinct, feature-focused coding tasks packaged in **Harbor v0.25.x** format (`task.toml`, `instruction.md`, `environment/Dockerfile`, `solution/`, `tests/`) with zero unsafe host execution and honest environment diagnostics.
 
 ---
 
-## 2. Live 3–5 Minute Walkthrough
+## 2. Concise End-to-End Walkthrough (3–4 Minutes)
 
-### Step 1 — Dashboard & Honest System Readiness (30s)
-- **Screen to Open:** **Dashboard** (`http://127.0.0.1:5173`)
-- **Action to Perform:** Observe the top navigation bar and **Repository Analysis & Task Factory Workflow** tracker.
-- **What the Evaluator Should Observe:**
-  - `API Connected` badge in emerald (live `GET /api/v1/health`).
-  - Real counts (`0` repositories/tasks initially—never fabricated numbers).
-  - If Docker is absent on the demo laptop, an explicit `EXECUTION_UNAVAILABLE` badge & banner explaining host execution is permanently disabled.
-- **What to Say:**
-  > "This is BYTEFORGE's RepoTask Forge AI. Notice right away the platform reports live backend health and honest execution readiness—if Docker isn't running, we surface `EXECUTION_UNAVAILABLE` rather than falling back to unsafe host execution or faking metrics."
+### Step 1 — System Health & Honest Runtime Readiness
+1. Open `http://127.0.0.1:5173` (**Dashboard**).
+2. Point out the `API Connected` telemetry and the **7-Stage Workflow Tracker**.
+3. Open **Harbor v0.25** to show live host inspection (`/api/v1/harbor/environment`): Python version (`3.10.0` vs. `>=3.12` needed by Harbor), Git CLI readiness, and Docker / Harbor CLI availability. When Harbor or Docker is unavailable, the UI displays **`UNAVAILABLE ON HOST`** with exact blocking reasons instead of faking results.
 
-### Step 2 — Safe ZIP Repository Upload (45s)
-- **Screen to Open:** **Repositories** (sidebar -> **Repositories**)
-- **Action to Perform:** Drag and drop `demo/sample-ledger-repo.zip` (or use **Choose .zip File**). Optionally test uploading a `.txt` file first to show client/server rejection.
-- **What the Evaluator Should Observe:**
-  - Upload progress bar reaches `100%`, then displays `sample-ledger-repo` (`5` files, primary language `python`).
-  - Uploaded files are quarantined inside `.repotask_storage/repositories/<uuid>/workspace/`.
-- **What to Say:**
-  > "Ingestion validates `.zip` magic bytes, byte limits, and blocks path traversal, symlinks, encrypted entries, and zip bombs before storing files isolated by repository UUID."
+### Step 2 — Verified Git Clone or Safe ZIP Upload
+1. Navigate to **Repositories**.
+2. In **Innodata Hackathon — Clone Approved Upstream Repository**, select `https://github.com/pallets/click` with pinned base commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` and click **Clone Verified Repository** (or drag-and-drop `demo/sample-ledger-repo.zip` for offline ZIP demos).
+3. Click **Run Static Analysis** to view the repository file tree, detected frameworks (`pytest`), secret/binary exclusions, and static AST symbol extraction.
 
-### Step 3 — Static Structure & AST Analysis (45s)
-- **Screen to Open:** **Repositories** (selected repository panel)
-- **Action to Perform:** Click **Run Static Analysis** (`POST /api/v1/repositories/{id}/analyze`).
-- **What the Evaluator Should Observe:**
-  - Collapsible **Repository File Tree** (`README.md`, `requirements.txt`, `ledger/calculator.py`, `tests/test_calculator.py`).
-  - Detected stack badges: `python`, `pip`, `pytest`.
-  - Extracted AST symbol count (`4` functions across `calculator.py` and `test_calculator.py`—parsed via `ast.parse` without executing repository code).
-- **What to Say:**
-  > "Our static analyzer builds the file tree, detects `pytest` and `pip`, excludes any `.env`/secrets or binary files, and extracts AST symbols and imports with zero code execution."
+### Step 3 — Hackathon Mode 5-Task Feature Synthesis
+1. Open **Task Generator** with **Enforce 5-Task Feature Compliance** checked (locks `target_count=5`, `category=feature`, rejects `bugfix` tasks and overlapping concepts).
+2. With `.env` populated (`LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`), generate 5 distinct tasks, then generate their **Solutions** (isolated diffs + `git apply --check` readiness) and **Test Suites** (`fail_to_pass` pytest nodes).
+3. Without an API key configured, show the honest `LLM_UNCONFIGURED` banner and explicit `503 AI_PROVIDER_NOT_CONFIGURED` error.
 
-### Step 4 — AI Task Generation, Solutions & Test Suites (60s)
-- **Screens to Open:** **Task Generator** -> **Solutions** -> **Test Suites**
-- **Action to Perform:**
-  - *If `LLM_API_KEY` is configured in `.env`:* Click **Generate Tasks** on **Task Generator**, inspect a task's requirements, acceptance criteria, and 5-dimension **Task Quality Rubric**; then generate a proposed diff on **Solutions** (marked **Proposed Change — Original Repo Untouched**) and a suite on **Test Suites** (showing **Syntax: Static Check Passed** vs. **Container Execution: PENDING**).
-  - *If `LLM_API_KEY` is NOT configured:* Navigate through **Task Generator**, **Solutions**, and **Test Suites**, and click **Generate Tasks**.
-- **What the Evaluator Should Observe:**
-  - With no API key: every AI synthesis screen displays the `LLM_UNCONFIGURED` notice and clicking Generate surfaces `503 AI_PROVIDER_NOT_CONFIGURED` cleanly.
-  - With a live API key: grounded tasks referencing `ledger/calculator.py`, read-only proposed unified diffs, and syntax-validated positive/negative/edge-case tests.
-- **What to Say:**
-  > "Our LLM layer supports OpenAI-compatible, Anthropic, and Gemini models via environment config. We never fake AI responses when keys are absent, and generated patches never mutate the uploaded repository."
+### Step 4 — Harbor v0.25.x Packaging, Inspection & ZIP Export
+1. Open **Harbor v0.25**, select tasks (or click **Package All Completed Tasks**), and inspect generated files (`instruction.md` with zero solution/test leaks, TOML-validated `task.toml`, `environment/Dockerfile`, `solution/solve.sh` + `solution.patch`, `tests/test.sh`, `fail_to_pass.json`, `pass_to_pass.json`).
+2. Click **Download All Packages (.zip)** to export the combined multi-task Harbor bundle.
 
-### Step 5 — Validation, Regression & Audit Report (45s)
-- **Screens to Open:** **Validation** -> **Regression** -> **Reports**
-- **Action to Perform:**
-  - On **Validation** and **Regression**, point out the `EXECUTION_UNAVAILABLE` banner (if Docker is absent) or run fail-before-fix validation & baseline-vs-patched regression (if Docker is running with `repotask-sandbox:base`).
-  - On **Reports**, choose `Markdown + JSON` and click **Generate Report** (`POST /api/v1/reports/generate`).
-- **What the Evaluator Should Observe:**
-  - An audit-ready `BenchmarkReport` with repository summary, execution environment, security configuration (`network_disabled: true`, `host_execution_blocked: true`), and honest `INCOMPLETE` (or `VERIFIED`/`FAILED` when Docker ran) status with clear reasons.
-- **What to Say:**
-  > "Validation and regression checks execute strictly in `--network=none` non-root containers. Our reporting engine never fabricates pass percentages—if validation hasn't run, the report explicitly records `INCOMPLETE` with the exact reason."
-
----
-
-## 3. Known Limitations to Mention Upfront
-
-- Docker is required for live container validation and regression runs (not pre-installed on this development machine).
-- Live AI synthesis requires setting `LLM_PROVIDER`, `LLM_MODEL`, and `LLM_API_KEY`.
-- Container execution currently supports Python (`pytest` / `unittest`); other languages return `422 UNSUPPORTED_RUNTIME`.
-- Remote `git_https` repository cloning is deferred (`501`).
+### Step 5 — Harbor `nop`/`oracle` Validation & Hackathon Report
+1. Click **Run nop + oracle** on a Harbor package: in an environment with Python ≥3.12, Docker, and `harbor==0.25.*`, this executes `harbor run` (`nop` expecting `0.0`, `oracle` expecting `1.0`); without them, it records `UNAVAILABLE` cleanly.
+2. Open **Reports** and click **Download Hackathon Report (.md)** to export the audit-ready Markdown/JSON summary.

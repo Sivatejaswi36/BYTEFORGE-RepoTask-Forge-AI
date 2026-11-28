@@ -57,6 +57,11 @@ class Repository(ForgeBaseModel):
     total_bytes: int = Field(..., ge=0, le=524_288_000)
     primary_language: str | None = Field(default=None, max_length=64)
     detected_frameworks: list[str] = Field(default_factory=list, max_length=50)
+    baseline_verified: bool = False
+    baseline_test_status: str = Field(default="not_run", max_length=64)
+    baseline_test_count: int = Field(default=0, ge=0)
+    baseline_tests: list[str] = Field(default_factory=list)
+    hackathon_approved: bool = False
     files: list[RepositoryFile] = Field(default_factory=list)
     created_at: datetime = Field(default_factory=utc_now)
 
@@ -83,6 +88,9 @@ class RepositoryUploadRequest(ForgeBaseModel):
     archive_base64: str | None = Field(default=None, min_length=1)
     git_url: HttpUrl | None = None
     git_ref: str = Field(default="main", min_length=1, max_length=128)
+    commit_sha: str | None = Field(default=None, min_length=7, max_length=64)
+    hackathon_mode: bool = False
+    verify_baseline_tests: bool = False
 
     @field_validator("archive_filename")
     @classmethod

@@ -86,6 +86,17 @@ class TaskGenerationService(PipelineService):
             priority_paths=request.focus_paths,
         )
 
+        hackathon_instructions = ""
+        if request.hackathon_mode:
+            hackathon_instructions = (
+                "\nHACKATHON TRACK 1 MANDATORY RULES:\n"
+                "- Generate EXACTLY 5 substantively distinct feature tasks (category MUST be \"feature\").\n"
+                "- NEVER generate bugfix tasks or cosmetic doc/formatting/trivial refactor tasks.\n"
+                "- Each of the 5 tasks MUST target a distinct capability/module area with zero duplicate intent.\n"
+                "- Every task must propose a net-new feature or behavioral enhancement not already present in the repo.\n"
+                "- Every task must be verifiable via isolated pytest tests (fail on baseline, pass after solution).\n"
+            )
+
         system_prompt = (
             "You are a senior software architect creating realistic, repository-grounded engineering tasks. "
             "Every task MUST reference real file paths and symbols from the provided repository context. "
@@ -94,6 +105,8 @@ class TaskGenerationService(PipelineService):
         )
         user_prompt = (
             f"Generate {request.target_count} distinct coding task(s) for this repository.\n"
+            f"Hackathon Mode (strict 5 feature tasks): {request.hackathon_mode}\n"
+            f"{hackathon_instructions}"
             f"Allowed difficulties (if non-empty): {[d.value for d in request.difficulty_filter]}\n"
             f"Allowed categories (if non-empty): {[c.value for c in request.category_filter]}\n"
             f"Focus paths (if non-empty): {request.focus_paths}\n"
@@ -115,11 +128,17 @@ class TaskGenerationService(PipelineService):
         repo_file_set = {f.path for f in repository.files if not f.is_binary}
         generated: list[CodingTask] = []
         seen_titles = set(existing_titles)
+        accepted_token_sets: list[set[str]] = []
+        accepted_primary_paths: list[frozenset[str]] = []
 
         for draft in payload.tasks:
             norm_title = draft.title.strip().lower()
             if norm_title in seen_titles:
                 logger.info("Skipping duplicate generated task title=%r", draft.title)
+                continue
+
+            if request.hackathon_mode and draft.category == TaskCategory.BUGFIX:
+                logger.info("Rejecting bugfix task in hackathon_mode title=%r", draft.title)
                 continue
 
             clean_affected = [sanitize_relative_path(p) for p in draft.affected_paths]
@@ -135,6 +154,29 @@ class TaskGenerationService(PipelineService):
                 continue
             if request.category_filter and draft.category not in request.category_filter:
                 continue
+
+            if request.hackathon_mode:
+                tokens = {
+                    tok
+                    for tok in f"{draft.title} {draft.problem_statement}".lower().split()
+                    if len(tok) > 3
+                }
+                is_too_similar = any(
+                    len(tokens & prev) / max(1, len(tokens | prev)) >= 0.65
+                    for prev in accepted_token_sets
+                )
+                affected_key = frozenset(clean_affected)
+                if is_too_similar or (
+                    len(repo_file_set) >= 5 and affected_key in accepted_primary_paths
+                ):
+                    logger.info(
+                        "Skipping overlapping task in hackathon_mode title=%r paths=%s",
+                        draft.title,
+                        clean_affected,
+                    )
+                    continue
+                accepted_token_sets.append(tokens)
+                accepted_primary_paths.append(affected_key)
 
             task = CodingTask(
                 repository_id=repository.id,
@@ -154,17 +196,29 @@ class TaskGenerationService(PipelineService):
                 repository=repository,
                 analysis=analysis,
             )
-            self.storage.save_task(task)
             seen_titles.add(norm_title)
             generated.append(task)
             if len(generated) >= request.target_count:
                 break
+
+        if request.hackathon_mode and len(generated) != 5:
+            raise AIProviderResponseError(
+                (
+                    f"Hackathon mode requires 5 distinct non-bugfix tasks, "
+                    f"but only {len(generated)} valid task(s) passed verification."
+                ),
+                error_code="HACKATHON_TASK_COUNT_NOT_MET",
+                details={"valid_count": len(generated), "required_count": 5},
+            )
 
         if not generated:
             raise AIProviderResponseError(
                 "Model produced no unique tasks matching the repository and request filters.",
                 error_code="AI_NO_VALID_TASKS_PRODUCED",
             )
+
+        for task in generated:
+            self.storage.save_task(task)
 
         logger.info(
             "Generated %d coding task(s) for repo_id=%s via model=%s",

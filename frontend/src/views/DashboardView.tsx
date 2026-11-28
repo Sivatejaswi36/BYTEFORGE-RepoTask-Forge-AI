@@ -149,13 +149,13 @@ export function DashboardView({
             </p>
           </div>
           <span className="font-mono text-[11px] text-slate-400">
-            6 Stages · Zero Host Execution
+            7 Stages · Zero Host Execution
           </span>
         </div>
-        <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-7">
           {[
             {
-              step: "1. Upload ZIP",
+              step: "1. ZIP / Click Git",
               done: repositories.length > 0,
               detail: repositories.length > 0 ? `${repositories.length} repo(s)` : "Pending",
               target: "repositories" as NavSection,
@@ -179,7 +179,13 @@ export function DashboardView({
               target: "solutions" as NavSection,
             },
             {
-              step: "5. Sandbox Runs",
+              step: "5. Harbor v0.25",
+              done: solutions.length > 0 && testSuites.length > 0,
+              detail: "Package & ZIP",
+              target: "harbor" as NavSection,
+            },
+            {
+              step: "6. Sandbox Runs",
               done: validations.length > 0 || regressions.length > 0,
               detail: health?.docker_available
                 ? `${validations.length} val · ${regressions.length} reg`
@@ -187,7 +193,7 @@ export function DashboardView({
               target: "validation" as NavSection,
             },
             {
-              step: "6. Final Report",
+              step: "7. Final Report",
               done: reports.length > 0,
               detail: reports.length > 0 ? `${reports.length} report(s)` : "Pending",
               target: "reports" as NavSection,

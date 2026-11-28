@@ -144,6 +144,47 @@ async def upload_repository(
 
 
 @router.get(
+    "/approved",
+    summary="List approved Innodata Hackathon repositories and default Click baseline",
+)
+async def list_approved_repositories(
+    config: AppConfig = Depends(get_settings),
+) -> dict[str, object]:
+    """Return approved upstream Git repositories and verified default baseline commit."""
+    return {
+        "approved_repositories": list(config.approved_hackathon_repos),
+        "default_click_repo_url": config.default_click_repo_url,
+        "default_click_base_commit": config.default_click_base_commit,
+    }
+
+
+@router.post(
+    "/git",
+    response_model=RepositoryUploadResponse,
+    status_code=201,
+    responses={
+        400: {"model": ErrorResponse},
+        422: {"model": ErrorResponse},
+        502: {"model": ErrorResponse},
+        503: {"model": ErrorResponse},
+    },
+    summary="Clone an approved upstream HTTPS Git repository at a verified baseline commit",
+)
+async def clone_git_repository(
+    payload: RepositoryUploadRequest,
+    config: AppConfig = Depends(get_settings),
+) -> RepositoryUploadResponse:
+    """Validate URL allowlist, clone repository safely, checkout commit_sha, and index files."""
+    if payload.source_type != "git_https":
+        raise ValidationFailedError(
+            "/repositories/git requires source_type='git_https'.",
+            error_code="INVALID_GIT_SOURCE_TYPE",
+        )
+    service = RepositoryIngestionService(config)
+    return await service.ingest(payload)
+
+
+@router.get(
     "",
     response_model=list[Repository],
     summary="List all ingested repositories",

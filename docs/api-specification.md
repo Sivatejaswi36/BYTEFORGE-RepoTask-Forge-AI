@@ -202,3 +202,15 @@ Compiles a structured `json` or `markdown` verification report containing reposi
 **Responses:** `201 Created` (`BenchmarkReport`), `404`, `422`.
 
 Retrieval endpoint: `GET /api/v1/reports/{repo_id}/{report_id}`
+
+---
+
+### 9. Approved Git Ingestion & Harbor v0.25.x Endpoints *(Innodata Hackathon Track 1)*
+
+- `GET /api/v1/repositories/approved`: Lists approved Hackathon repositories (`https://github.com/pallets/click` default, `colinhacks/zod`, `open-source-parsers/jsoncpp`) and verified `default_click_base_commit` (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`).
+- `POST /api/v1/repositories/git`: Clones an allowlisted HTTPS Git repository into isolated temporary storage, checks out the pinned 40-char `commit_sha`, indexes files, and statically collects `pytest` node IDs (`pass_to_pass`). Rejects unapproved URLs (`400 UNAPPROVED_HACKATHON_REPOSITORY`).
+- `GET /api/v1/harbor/environment`: Inspects live host readiness (`python_version`, `harbor_python_compatible` requiring `>=3.12`, `git_available`, `docker_available`, `harbor_available`, `blocking_reasons`).
+- `POST /api/v1/harbor/packages` & `POST /api/v1/harbor/packages/batch`: Generates and validates Harbor v0.25.x task directories (`instruction.md`, `task.toml`, `environment/Dockerfile`, `solution/solve.sh`, `solution/solution.patch`, `tests/test.sh`, `tests/fail_to_pass.json`, `tests/pass_to_pass.json`).
+- `GET /api/v1/harbor/package/{package_id}/download` & `GET /api/v1/harbor/packages/{repo_id}/download`: Downloads single or batch Harbor v0.25.x `.zip` bundles.
+- `POST /api/v1/harbor/validate`: Executes `harbor run -p <task_dir> -a nop|oracle -k 1 -o <out_dir> --no-delete -y` (`0.0` expected for `nop`, `1.0` for `oracle`), or returns explicit `UNAVAILABLE` diagnostics when Python `<3.12`, Docker, or Harbor CLI is absent.
+- `GET /api/v1/harbor/report/{repo_id}` & `/markdown`: Returns JSON and downloadable Markdown Hackathon compliance reports.
